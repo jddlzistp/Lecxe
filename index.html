@@ -1,0 +1,11 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Excel perso, prototype</title>
+<style>body{margin:0;height:100dvh;display:flex;flex-direction:column;font:14px system-ui}
+header{display:flex;gap:8px;flex-wrap:wrap;padding:8px;background:#14573a;color:#fff}
+button,label{font:inherit;padding:8px 12px;border:0;border-radius:4px;background:#fff;color:#14573a;cursor:pointer}
+#app{flex:1;min-height:0}#rapport{margin:0;max-height:35dvh;overflow:auto;white-space:pre-wrap;padding:0 8px}</style></head>
+<body><header><label>Importer XLSX<input id="import" type="file" accept=".xlsx" hidden></label>
+<button id="export">Exporter XLSX</button><button id="diag">Tester les formules</button>
+<span>Prototype : rien n’est sauvegardé</span></header>
+<pre id="rapport" aria-live="polite"></pre><div id="app"></div>
+<script type="module" src="/src/main.js"></script></body></html>
