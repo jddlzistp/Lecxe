@@ -31,7 +31,7 @@ import * as docs from '@univerjs/docs-ui';
 import * as sheets from '@univerjs/sheets-ui';
 import * as formules from '@univerjs/sheets-formula-ui';
 import * as nombres from '@univerjs/sheets-numfmt-ui';
-import { frVersEn } from './formules/traduction.js';
+import { saisieVersEn } from './formules/traduction.js';
 import { lireXlsx, ecrireXlsx } from './fichiers/xlsx.js';
 
 const m = matchMedia('(pointer: coarse)').matches ? 'Mobile' : '';
@@ -47,6 +47,17 @@ const api = FUniver.newAPI(univer);
 const rapport = document.querySelector('#rapport');
 const dire = t => { rapport.textContent = t; };
 const essayer = action => async e => { try { await action(e); } catch (err) { dire('Échec : ' + err.message); } };
+
+// Après une saisie validée, la formule française est convertie pour le moteur.
+api.addEvent(api.Event.SheetEditEnded, ({ worksheet, row, column, isConfirm }) => {
+  if (!isConfirm) return;
+  setTimeout(essayer(async () => {
+    const cellule = worksheet.getRange(row, column), f = cellule.getFormula();
+    if (!f) return;
+    const en = saisieVersEn(f);
+    if (en !== f) cellule.setValue({ f: en });
+  }), 50);
+});
 
 document.querySelector('#import').onchange = essayer(async e => {
   const fichier = e.target.files[0];
@@ -83,8 +94,7 @@ document.querySelector('#diag').onclick = essayer(async () => {
   const wb = api.getActiveWorkbook(), ws = wb.create('Diagnostic ' + Date.now() % 10000, 100, 8);
   wb.setActiveSheet(ws);
   ws.getRange('A1:B4').setValues([[1,'a'],[2,'b'],[3,'c'],[4,'d']]);
-  CAS.forEach(([f], i) => ws.getRange(i, 3).setValue({ f: frVersEn('=' + f) }));
-  ws.getRange('F1').setValue({ f: '=SOMME(A1:A4)' });
+  CAS.forEach(([f], i) => ws.getRange(i, 3).setValue({ f: saisieVersEn('=' + f) }));
   dire('Calcul en cours…');
   await new Promise(r => setTimeout(r, 4000));
   const echecs = CAS.flatMap(([f, attendu], i) => {
@@ -92,5 +102,5 @@ document.querySelector('#diag').onclick = essayer(async () => {
     const ok = attendu === null ? v != null && !String(v).startsWith('#') : v === attendu;
     return ok ? [] : [`${f} : obtenu ${v}, attendu ${attendu ?? 'une valeur'}`];
   });
-  dire(`${CAS.length - echecs.length}/${CAS.length} réussis (${m || 'Bureau'})\nNom français natif (F1) : ${ws.getRange('F1').getValue()}\n${echecs.join('\n')}`);
+  dire(`${CAS.length - echecs.length}/${CAS.length} réussis (${m || 'Bureau'})\n${echecs.join('\n')}`);
 });

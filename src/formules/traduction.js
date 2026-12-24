@@ -20,3 +20,17 @@ export function frVersEn(formule) {
     return ',';
   });
 }
+
+// Traduit seulement ce qui est clairement saisi en français, pour ne jamais
+// réinterpréter une formule anglaise réaffichée par l'éditeur.
+export function saisieVersEn(formule) {
+  const nu = formule.replace(/"(?:[^"]|"")*"|'(?:[^']|'')*'/g, '""');
+  const noms = nu.toUpperCase().match(/[A-Z_][A-Z0-9._]*(?=\()/g) ?? [];
+  const francais = nu.includes(';') || noms.some(n => NOMS[n] && NOMS[n] !== n)
+    || /\b(VRAI|FAUX)\b/i.test(nu) || (!/[A-Z0-9._]\(/i.test(nu) && /\d,\d/.test(nu));
+  if (!francais) return formule;
+  const en = frVersEn(formule);
+  // Critères décimaux des fonctions conditionnelles : ">2,5" devient ">2.5".
+  return /(SUMIFS?|COUNTIFS?|AVERAGEIF)\(/i.test(en)
+    ? en.replace(/"(<=|>=|<>|<|>)(-?\d+),(\d+)"/g, '"$1$2.$3"') : en;
+}
