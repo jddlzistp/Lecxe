@@ -37,10 +37,11 @@ import { lireXlsx, ecrireXlsx } from './fichiers/xlsx.js';
 const m = matchMedia('(pointer: coarse)').matches ? 'Mobile' : '';
 const univer = new Univer({ locale: LocaleType.FR_FR,
   locales: { [LocaleType.FR_FR]: mergeLocales(L0, L1, L2, L3, L4, L5, L6) } });
-univer.registerPlugins([UniverRenderEnginePlugin, UniverFormulaEnginePlugin,
+[UniverRenderEnginePlugin, UniverFormulaEnginePlugin,
   [ui[`Univer${m}UIPlugin`], { container: 'app' }], UniverDocsPlugin, docs[`UniverDocs${m}UIPlugin`],
   UniverSheetsPlugin, sheets[`UniverSheets${m}UIPlugin`], UniverSheetsFormulaPlugin,
-  formules[`UniverSheetsFormula${m}UIPlugin`], UniverSheetsNumfmtPlugin, nombres[`UniverSheetsNumfmt${m}UIPlugin`]]);
+  formules[`UniverSheetsFormula${m}UIPlugin`], UniverSheetsNumfmtPlugin, nombres[`UniverSheetsNumfmt${m}UIPlugin`]]
+  .forEach(p => Array.isArray(p) ? univer.registerPlugin(...p) : univer.registerPlugin(p));
 univer.createUnit(UniverInstanceType.UNIVER_SHEET, {});
 const api = FUniver.newAPI(univer);
 const rapport = document.querySelector('#rapport');
