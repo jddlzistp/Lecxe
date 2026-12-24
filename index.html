@@ -1,17 +1,20 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Excel perso, prototype</title>
-<style>
-html,body{height:100%;overflow:hidden}
-body{margin:0;box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom,0px);display:flex;flex-direction:column;font:14px system-ui}
-/* Styles limités à notre barre : Univer utilise aussi des balises header et button. */
-body>header{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#14573a;color:#fff;
-  padding:calc(env(safe-area-inset-top,0px) + 12px) 8px 8px}
-body>header button,body>header label{font:inherit;padding:8px 12px;border:0;border-radius:4px;background:#fff;color:#14573a;cursor:pointer}
-#app{flex:1;min-height:0}
-#rapport{margin:0;max-height:35%;overflow:auto;white-space:pre-wrap;padding:0 8px}
-</style></head>
-<body><header><label>Importer XLSX<input id="import" type="file" accept=".xlsx" hidden></label>
-<button id="export">Exporter XLSX</button><button id="diag">Tester les formules</button>
-<span>Prototype : rien n’est sauvegardé</span></header>
-<pre id="rapport" aria-live="polite"></pre><div id="app"></div>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Excel perso</title>
+<style>html,body{height:100%}body{margin:0;display:flex;flex-direction:column;font:14px system-ui}
+[hidden]{display:none!important}
+.barre{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px;background:#14573a;color:#fff}
+.barre button,.barre label,li button{font:inherit;padding:6px 12px;border:1px solid #14573a;border-radius:4px;background:#fff;color:#14573a;cursor:pointer}
+#accueil{overflow:auto}#accueil>p,ul{margin:12px;padding:0}li{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #ddd}li span{flex:1}
+#editeur{flex:1;display:flex;flex-direction:column;min-height:0}#app{flex:1;min-height:0}
+#rapport{margin:0;max-height:30%;overflow:auto;white-space:pre-wrap;padding:0 8px}</style></head><body>
+<main id="accueil" hidden>
+<div class="barre"><button id="nouveau">Nouveau classeur</button><label>Ouvrir un fichier XLSX<input id="import" type="file" accept=".xlsx" hidden></label>
+<button id="sauvegarder">Sauvegarder tout</button><label>Restaurer une sauvegarde<input id="restaurer" type="file" accept=".json" hidden></label></div>
+<p>Vos classeurs restent dans ce navigateur, sans synchronisation. Faites régulièrement « Sauvegarder tout » et gardez le fichier ailleurs.</p>
+<ul id="liste"></ul></main>
+<section id="editeur" hidden>
+<div class="barre"><button id="retour">Accueil</button><strong id="titre"></strong><button id="enregistrer">Enregistrer</button>
+<button id="export">Exporter XLSX</button><button id="original">Fichier d’origine</button><button id="historique">Versions</button>
+<button id="diag">Tester les formules</button><span id="etat" role="status"></span></div>
+<pre id="rapport" aria-live="polite"></pre><div id="app"></div></section>
 <script type="module" src="/src/main.js"></script></body></html>
